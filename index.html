@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaya Tailoring</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Firebase SDKs (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="header-content">
+            <h1>✂️ Jaya Fashions</h1>
+            <p>Tailor Book</p>
+        </div>
+        <div class="header-actions" style="display:flex; gap:0.5rem; align-items:center;">
+            <button id="loginBtn" class="btn-google hidden">
+                <span class="g-icon">G</span> Sign In
+            </button>
+            <button id="logoutBtn" class="btn-logout hidden">Sign Out</button>
+
+            <!-- Desktop Only Button in Header -->
+            <button id="newOrderBtn" class="btn-gold desktop-only">
+                <span>+</span> New Order
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Only FAB -->
+    <button id="fabBtn" class="btn-gold mobile-only">
+        <span>+</span>
+    </button>
+
+
+
+    <main class="app-container">
+        <!-- Order List Section -->
+        <section id="ordersSection">
+            <div class="section-header">
+                <h2>Orders</h2>
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="Search by name or number...">
+                    <input type="date" id="dateFilter" title="Filter by Delivery Date">
+                </div>
+            </div>
+
+            <div class="tabs-container">
+                <button class="tab-btn active" data-tab="active">Active Orders</button>
+                <button class="tab-btn" data-tab="history">Order History</button>
+            </div>
+
+            <div id="ordersGrid" class="orders-grid">
+                <!-- Orders will be generated here -->
+                <div class="empty-state">
+                    <p>No active orders. Create one to get started.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Details Modal (View Only) -->
+    <div id="detailsModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>Order Details</h2>
+                <button id="closeDetailsBtn" class="close-btn">&times;</button>
+            </div>
+            <div id="detailsContent" class="details-body">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for New Order -->
+    <div id="orderModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>New Client Order</h2>
+                <button id="closeModalBtn" class="close-btn">&times;</button>
+            </div>
+            <form id="orderForm">
+                <input type="hidden" id="orderId" name="orderId">
+                <div class="form-group">
+                    <label for="customerName">Customer Name</label>
+                    <input type="text" id="customerName" name="customerName" required placeholder="Ex: Priya Sharma">
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneNumber">Phone Number</label>
+                    <input type="tel" id="phoneNumber" name="phoneNumber" required placeholder="Ex: 9876543210">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="deliveryDate">Delivery Date</label>
+                        <input type="date" id="deliveryDate" name="deliveryDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dressType">Dress Type</label>
+                        <select id="dressType" name="dressType" required>
+                            <option value="Blouse">Blouse</option>
+                            <option value="Kurta">Kurta</option>
+                            <option value="Lehenga">Lehenga</option>
+                            <option value="Gown">Gown</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Quantity removed, handled by items count -->
+
+                <div class="form-section-title">Measurements (inches)</div>
+                <div class="measurements-grid">
+                    <div class="form-group compact">
+                        <label>Shoulder</label>
+                        <input type="number" step="any" name="shoulder">
+                    </div>
+                    <div class="form-group compact">
+                        <label>Shoulder FL</label>
+                        <input type="number" step="any" name="shoulderFullLength" title="Shoulder Full Length">
+                    </div>
+                    <div class="form-group compact">
+                        <label>Chest (rnd)</label>
+                        <input type="number" step="any" name="chestAround">
+                    </div>
+                    <div class="form-group compact">
+                        <label>Waist (rnd)</label>
+                        <input type="number" step="any" name="waistAround">
+                    </div>
+                    <div class="form-group compact">
+                        <label>Front Neck</label>
+                        <input type="number" step="any" name="frontNeckDown">
+                    </div>
+                    <div class="form-group compact">
+                        <label>Back Neck</label>
+                        <input type="number" step="any" name="backNeckDown">
+                    </div>
+                    <div class="form-group compact">
+                        <label>Blouse Len</label>
+                        <input type="number" step="any" name="blouseLength">
+                    </div>
+                    <div class="form-group compact">
+                        <label>Sleeve Len</label>
+                        <input type="number" step="any" name="sleeveLength">
+                    </div>
+                    <div class="form-group compact">
+                        <label>Sleeve (rnd)</label>
+                        <input type="number" step="any" name="sleeveAround">
+                    </div>
+                    <div class="form-group compact">
+                        <label>Armhole (rnd)</label>
+                        <input type="number" step="any" name="armholeAround">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Special Instructions</label>
+                    <textarea id="notes" name="notes" rows="3"
+                        placeholder="Neck design, lining details, etc."></textarea>
+                </div>
+
+                <div class="section-header-row">
+                    <div class="form-section-title" style="margin:0;">Garments / Items</div>
+                    <button type="button" id="addItemBtn" class="btn-secondary"
+                        style="font-size: 0.8rem; padding: 0.3rem 0.8rem;">+ Add Specific item</button>
+                </div>
+
+                <div id="itemsContainer">
+                    <!-- Dynamic Items will be added here -->
+                    <!-- Default first item -->
+                    <div class="garment-item">
+                        <div class="garment-header">
+                            <span>Item 1</span>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Item Note / Color</label>
+                                <input type="text" name="itemNote[]" placeholder="e.g. Red Saree Blouse">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Embroidery Design</label>
+                                <input type="file" name="embroideryImg[]" accept="image/*">
+                            </div>
+                            <div class="form-group">
+                                <label>Saree Picture</label>
+                                <input type="file" name="sareeImg[]" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Save Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
